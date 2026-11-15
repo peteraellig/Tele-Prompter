@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleprompter – Anzeige</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="display">
+
+<div id="viewport" class="viewport">
+  <div id="stage" class="stage">
+    <div id="readingLine" class="reading-line" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 4l16 8-16 8z" fill="currentColor"/></svg>
+    </div>
+    <div id="scroller" class="scroller">
+      <div id="textContent" class="text-content"></div>
+    </div>
+  </div>
+  <div id="blankOverlay" class="blank-overlay" aria-hidden="true"></div>
+</div>
+
+<script src="js/bridge.js"></script>
+<script src="js/display.js"></script>
+</body>
+</html>

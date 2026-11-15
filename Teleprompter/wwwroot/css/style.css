@@ -1,0 +1,712 @@
+:root {
+  --bg: #121a29;
+  --panel: #1f2937;
+  --panel-2: #263141;
+  --border: #3e4c63;
+  --text: #e9ecf1;
+  --dim: #8b93a3;
+  --accent: #4f8cff;
+  --accent-2: #3ddc97;
+  --danger: #ff5d6c;
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body.controller {
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Topbar ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.topbar h1 { font-size: 18px; margin: 0; font-weight: 600; }
+.topbar .dim { color: var(--dim); font-weight: 400; }
+.version-tag { color: var(--dim); font-weight: 400; font-size: 11px; }
+
+.status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); }
+
+.lang-toggle {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1;
+  width: 30px;
+  padding: 5px 0;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+/* lang-toggle's fixed 30px width only fits a 2-letter language code —
+   the flicker-help button shares its look but needs to fit real words. */
+.lang-toggle--auto { width: auto; padding: 5px 10px; white-space: nowrap; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot--off { background: var(--danger); }
+.dot--on { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+
+
+/* ---------- Layout ---------- */
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 0.85fr 1.4fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  min-height: 0;
+}
+
+@media (max-width: 1200px) {
+  .layout { grid-template-columns: 1fr 1.6fr; }
+  .panel--docs { grid-column: 1 / -1; max-height: 220px; }
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .panel--docs { max-height: 260px; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+.panel-head h2 { margin: 0; }
+.panel-head-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.panel-head-actions { display: flex; gap: 8px; flex-shrink: 0; }
+/* Which document Apply would save to — editable so the operator can name
+   (or rename) it right there instead of everything defaulting to
+   "Unbenannt". Styled to sit inline with the h2 until focused/hovered, so
+   it doesn't look like a form field competing with the heading. */
+.active-doc-dash { color: var(--dim); font-size: 12px; }
+.doc-name-input {
+  font: inherit;
+  font-size: 12px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  min-width: 40px;
+  max-width: 220px;
+}
+.doc-name-input:hover,
+.doc-name-input:focus {
+  border-color: var(--border);
+  color: var(--text);
+  outline: none;
+}
+
+/* Combined-class selector so this reliably wins over .hint's own
+   margin-top regardless of which rule comes first in the file — two
+   single-class selectors have equal specificity, so source order alone
+   decided the winner before, and .hint (defined further down) was quietly
+   winning, leaving elements with both classes 18px apart instead of the
+   intended tighter 4px. */
+.hint.hint--tight { margin-top: 4px; margin-bottom: 0; }
+code {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+}
+
+.cue-markers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cue-chip:hover { border-color: var(--accent); }
+.cue-chip .num {
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* The sole flex-grow item directly inside .panel: everything except the
+   trailing pinned button/box lives in here, so it alone claims the
+   panel's leftover height — a flex-grow sibling (textarea, preview-wrap)
+   competing with a margin:auto on the button never reliably worked, since
+   auto-margin alignment is resolved only after flex-grow has already
+   consumed all the free space. With the button as a plain sibling *after*
+   this single grow item, it's simply flush with the panel's bottom by
+   normal flow, in both the text panel and the controls panel — no
+   competition possible. */
+.panel-grow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel--text textarea {
+  flex: 1;
+  min-height: 300px;
+  resize: none;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .08s ease, background .15s ease;
+}
+.btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.btn:hover { background: #262b36; }
+.btn:active { transform: scale(0.97); }
+
+.btn--primary { background: var(--accent); border-color: var(--accent); width: 80%; margin: 22px auto 0; display: flex; font-size: 17px; padding: 16px; }
+.btn--primary:hover { background: #3f77e0; }
+
+.btn--play { background: var(--accent-2); color: #08130d; border-color: var(--accent-2); width: 100%; font-size: 17px; padding: 16px; }
+.btn--play:hover { background: #34c586; }
+.btn--play[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+.btn--ghost { width: 100%; margin-top: 8px; }
+
+.btn--play-bottom { margin-top: 24px; }
+
+.playback-box {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  /* .panel-grow (the sibling before this) is the panel's only flex-grow
+     item, so this box already lands flush with the panel's bottom by
+     plain flow — this is just breathing room from what's above it. */
+  margin-top: 16px;
+}
+
+.filebtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+  border: 1px dashed var(--border);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.filebtn:hover { border-color: var(--accent); }
+.filebtn svg { width: 16px; height: 16px; }
+
+/* Icon-only variant (ShuttleXpress help toggle next to "Einstellungen") —
+   same look as .filebtn but square, no label text. Highlighted while the
+   panel it toggles is open, so it doubles as an on/off indicator. */
+.filebtn--icon {
+  gap: 0;
+  padding: 6px;
+  border-radius: 999px;
+}
+.filebtn--icon[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+/* No device plugged in — red and inert (disabled attribute already blocks
+   clicks) instead of quietly doing nothing when pressed. */
+.filebtn--icon.is-disconnected {
+  color: #ff5c5c;
+  border-color: #ff5c5c;
+  cursor: default;
+}
+
+.shuttle-help { margin-bottom: 16px; }
+.shuttle-help img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+/* ---------- Fields ---------- */
+
+/* Trimmed from 18px/8px — the Settings panel picked up two more rows
+   (ShuttleXpress help image, blank-screen button/checkbox) without more
+   room to put them in, and the live preview (flex:1 below all of this)
+   was the one absorbing the squeeze, letterboxing badly. Tightening
+   *these* instead keeps the preview close to its real size. */
+.field { margin-top: 12px; }
+.field--tight { margin-top: 6px; }
+.field label { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-bottom: 4px; }
+.field .val { color: var(--text); font-weight: 600; }
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
+}
+
+.switch { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+.switch--tight { margin-top: 10px; font-size: 13px; }
+
+.rotate-group { display: flex; gap: 8px; }
+.rotbtn {
+  flex: 1;
+  padding: 10px 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.rotbtn.active { background: var(--accent); border-color: var(--accent); }
+.rotate-group--sm { flex: 0 1 auto; min-width: 128px; gap: 5px; }
+.rotate-group--sm .rotbtn { padding: 5px 6px; font-size: 11px; border-radius: 6px; }
+
+/* Groups the two orientation controls (mirror + rotation) into one
+   visually distinct box, since they're conceptually the same thing:
+   how the picture sits on the physical screen/rig. */
+.orient-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.field--row-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.color-group { display: flex; align-items: center; gap: 8px; }
+.color-label { font-size: 13px; color: var(--dim); }
+.colorbtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+.colorbtn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+.hint { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.6; }
+.hint a { color: var(--accent); }
+kbd {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+/* Fills whatever empty space is left at the bottom of the controls panel
+   with a live, read-only preview of the actual display output. */
+.preview-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 140px;
+  margin-top: 10px;
+}
+.preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.preview-label { font-size: 13px; color: var(--dim); }
+
+/* Overlaid on top of the preview box's own top edge (position:absolute, so
+   it never participates in .preview-wrap's flex sizing) rather than pushed
+   above it in normal flow — a version that pushed content down made the
+   preview visibly shrink/grow every time blanking was toggled, since
+   .preview-box competes for the same limited vertical space. */
+.blank-warning {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    font-weight: 900;
+    font-size: 28px;
+    text-align: center;
+    color: #000000; 
+    -webkit-text-stroke: 1px #ffffff; 
+    background: repeating-linear-gradient(45deg, #ffd400, #ffd400 12px, #1a1a1a 12px, #1a1a1a 24px);
+    animation: blank-warning-blink 1s steps(1) infinite;
+    z-index: 2;
+}
+@keyframes blank-warning-blink {
+  50% { opacity: 0.45; }
+}
+
+.filebtn[aria-pressed="true"] {
+  color: #ffd400;
+  border-color: #ffd400;
+}
+.ratio-select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+/* Clearly set apart from the read-time text before it — otherwise it
+   reads as if "settings" were part of the sentence, not a separate control. */
+.wpm-inline { color: var(--dim); margin-left: 2.5em; display: inline-block; }
+.wpm-input {
+  width: 2.4em;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 1px 2px;
+  text-align: center;
+}
+.wpm-input:focus { border-color: var(--accent); outline: none; }
+.port-input { width: 3.6em; }
+.api-error { color: var(--danger); }
+.preview-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+/* The iframe renders at a fixed "reference screen" resolution matching the
+   chosen aspect ratio (controller.js sets width/height per selection) and
+   is scaled down as a whole via CSS transform to fit the available box.
+   That keeps font/arrow sizes looking proportionally correct in miniature,
+   instead of the raw pixel sizes just overflowing a tiny frame. 1280x720
+   below is just the pre-JS fallback. */
+.preview-inner { position: relative; overflow: hidden; }
+.preview-inner iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  border: 0;
+  pointer-events: none;
+  transform-origin: top left;
+}
+
+/* ---------- Document list ---------- */
+
+.panel--docs { overflow: hidden; }
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-empty { color: var(--dim); font-size: 13px; padding: 8px 2px; }
+
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.doc-item:hover { border-color: var(--accent); }
+.doc-item.active { background: rgba(79, 140, 255, .16); border-color: var(--accent); }
+
+.doc-item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.doc-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.doc-time { font-size: 11px; color: var(--dim); }
+
+.doc-delete {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--dim);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.doc-delete:hover { color: var(--danger); background: rgba(255, 93, 108, .12); }
+.doc-delete svg { width: 15px; height: 15px; }
+
+/* ---------- Login ---------- */
+
+.login-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 320px;
+  gap: 0;
+}
+
+.login-title { margin: 0 0 2px; font-size: 20px; }
+.login-sub { margin: 0 0 20px; font-size: 13px; }
+
+.login-error {
+  background: rgba(255, 93, 108, .12);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.field input[type="text"]:not(.wpm-input),
+.field input[type="password"] {
+  width: 100%;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+}
+.field input[type="text"]:focus,
+.field input[type="password"]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.login-submit { width: 100%; margin-top: 20px; }
+
+/* ---------- Display page ---------- */
+
+body.display {
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+}
+
+/* Always exactly the physical screen; centers .stage so rotation has a
+   fixed point to pivot around without drifting off-center. */
+.viewport {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cuts the presenter's text to full black without touching playback/scroll
+   position — a sibling of #stage (not a descendant), so #stage's own
+   rotate/mirror transform can't affect its fixed positioning. */
+.blank-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1000;
+}
+.blank-overlay.active { opacity: 1; }
+
+/* Sized by display.js: at 0/180 it matches the viewport; at 90/270 its
+   width/height are swapped (display.js sets them from the real window
+   dimensions) so that rotating it 90 degrees around its own center yields
+   a footprint that exactly re-covers the viewport again — nothing (text,
+   the reading-line arrow) can swing outside. width/height below are just
+   the pre-JS fallback. */
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  will-change: transform;
+}
+
+.scroller {
+  width: min(90vw, 1100px);
+  position: relative;
+  top: 100%;
+  will-change: transform;
+}
+
+.text-content {
+  /* Explicit and identical on every platform on purpose: with no
+     font-family set, Windows and iOS each fall back to their own default
+     sans-serif (different character widths), so the same text wraps onto
+     a different number of lines — which is exactly why the live preview
+     used to drift out of sync with a real iPad's wrapping. Arial ships as
+     a system font with matching metrics on both, so this needs no font
+     download or internet access. */
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  text-align: center;
+  padding-bottom: 100vh;
+}
+
+/* Cue marker pill ("***label***" in the text). Sized relative to the
+   surrounding font-size (em) so it stays proportionally small at any
+   chosen text size, and is visually unmistakable as "not body text" so
+   the presenter never reads it aloud by mistake. */
+/* The in-text jump target: zero footprint on purpose, so a cue marker
+   never interrupts the script's reading flow or adds an extra line. */
+/* Cue marker pill ("***label***" in the text). Sized relative to the
+   surrounding font-size (em) so it stays proportionally small at any
+   chosen text size, and is visually unmistakable as "not body text" so
+   the presenter never reads it aloud by mistake. */
+.cue-marker {
+  display: block;
+  width: fit-content;
+  margin: 0.5em auto;
+  padding: 0.15em 0.6em;
+  font-size: 0.4em;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #14181f;
+  background: #ffd23f;
+  border-radius: 999px;
+}
+
+/* Same jump target with "Pille anzeigen" switched off: zero footprint, so
+   the marker doesn't interrupt the script's reading flow at all. */
+.cue-anchor {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Marker for the line the presenter should be reading right now. It's a
+   child of #stage so it mirrors/rotates together with the text — both are
+   part of the same output picture the reader actually sees. */
+.reading-line {
+  position: absolute;
+  left: 20px;
+  top: 33.333%;
+  transform: translateY(-50%);
+  width: 68px;
+  height: 68px;
+  color: #fff;
+  filter: drop-shadow(0 0 8px rgba(0, 0, 0, .9));
+  pointer-events: none;
+  z-index: 5;
+}
+.reading-line svg { width: 100%; height: 100%; display: block; }
+
+/* Fixed list of cue-marker pills anchored under the arrow — a legend of
+   the script's markers that never moves or interrupts the scrolling text.
+   A sibling of the arrow inside #stage, so it mirrors/rotates the same way
+   (consistent with how the arrow and the script text itself behave). */
+.idle-hint {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #666;
+  font-size: 13px;
+  font-family: system-ui, sans-serif;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+.idle-hint.hidden { opacity: 0; }

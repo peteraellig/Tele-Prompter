@@ -1,0 +1,105 @@
+Third-party components bundled with Tele-Prompter
+
+These components retain their own licenses. The project 0BSD license does not replace them.
+
+DocumentFormat.OpenXml/3.5.1
+Copyright: © Microsoft Corporation. All rights reserved.
+License: MIT
+Project: https://github.com/dotnet/Open-XML-SDK
+License source: https://raw.githubusercontent.com/dotnet/Open-XML-SDK/3139fdfd27414548a41555f7848d5728f6e71a42/LICENSE
+See third-party-licenses/DocumentFormat.OpenXml-3.5.1
+
+DocumentFormat.OpenXml.Framework/3.5.1
+Copyright: © Microsoft Corporation. All rights reserved.
+License: MIT
+Project: https://github.com/dotnet/Open-XML-SDK
+License source: https://raw.githubusercontent.com/dotnet/Open-XML-SDK/3139fdfd27414548a41555f7848d5728f6e71a42/LICENSE
+See third-party-licenses/DocumentFormat.OpenXml.Framework-3.5.1
+
+HidSharp/2.6.4
+Copyright: Copyright 2010-2025 James Bellinger
+License: LICENSE.txt
+Project: https://software.seekye.com/hidsharp
+See third-party-licenses/HidSharp-2.6.4
+
+Microsoft.Web.WebView2/1.0.4129.50
+Copyright: © Microsoft Corporation. All rights reserved.
+License: LICENSE.txt
+Project: https://aka.ms/webview
+See third-party-licenses/Microsoft.Web.WebView2-1.0.4129.50
+
+OpenMacroBoard.SDK/6.1.0
+Copyright: bitOxide 2018 - 2025
+License: MIT
+Project: https://openmacroboard.github.io/
+License source: https://raw.githubusercontent.com/OpenMacroBoard/OpenMacroBoard.SDK/f3fea533068c8e16a8672e789c1dbffd1c3d1050/LICENSE.md
+See third-party-licenses/OpenMacroBoard.SDK-6.1.0
+
+SharpGen.Runtime/2.4.2-beta
+Copyright: (c) 2010-2017 Alexandre Mutel, 2017-2023 Jeremy Koritzinsky, 2023-2024 Amer Koleci
+License: MIT
+Project: https://github.com/SharpGenTools/SharpGenTools
+License source: https://raw.githubusercontent.com/SharpGenTools/SharpGenTools/6990bcafe124a4c22515ad19cee5a081da8db67b/LICENSE.txt
+See third-party-licenses/SharpGen.Runtime-2.4.2-beta
+
+SharpGen.Runtime.COM/2.4.2-beta
+Copyright: (c) 2010-2017 Alexandre Mutel, 2017-2023 Jeremy Koritzinsky, 2023-2024 Amer Koleci
+License: MIT
+Project: https://github.com/SharpGenTools/SharpGenTools
+License source: https://raw.githubusercontent.com/SharpGenTools/SharpGenTools/6990bcafe124a4c22515ad19cee5a081da8db67b/LICENSE.txt
+See third-party-licenses/SharpGen.Runtime.COM-2.4.2-beta
+
+SixLabors.ImageSharp/2.1.11
+Copyright: Copyright © Six Labors
+License: Apache-2.0
+Project: https://github.com/SixLabors/ImageSharp
+License source: https://raw.githubusercontent.com/SixLabors/ImageSharp/cb115c2293b63155ce29ee1e168024add20bcf28/LICENSE
+See third-party-licenses/SixLabors.ImageSharp-2.1.11
+
+StreamDeckSharp/6.1.0
+Copyright: bitOxide 2018 - 2025
+License: MIT
+Project: https://openmacroboard.github.io/
+License source: https://raw.githubusercontent.com/OpenMacroBoard/StreamDeckSharp/70e479f01c8ef7642b3f26e2a7a5abdb312ac54a/LICENSE.md
+See third-party-licenses/StreamDeckSharp-6.1.0
+
+Vortice.DirectX/3.8.3
+Copyright: Copyright (c) Amer Koleci and Contributors
+License: MIT
+Project: 
+License source: https://raw.githubusercontent.com/amerkoleci/Vortice.Windows/9e609cb9439c9872aa1b339f177e40ec96f77239/LICENSE
+See third-party-licenses/Vortice.DirectX-3.8.3
+
+Vortice.DXGI/3.8.3
+Copyright: Copyright (c) Amer Koleci and Contributors
+License: MIT
+Project: 
+License source: https://raw.githubusercontent.com/amerkoleci/Vortice.Windows/9e609cb9439c9872aa1b339f177e40ec96f77239/LICENSE
+See third-party-licenses/Vortice.DXGI-3.8.3
+
+Vortice.Mathematics/2.1.0
+Copyright: Copyright (c) Amer Koleci and Contributors
+License: MIT
+Project: https://github.com/amerkoleci/Vortice.Mathematics
+License source: https://raw.githubusercontent.com/amerkoleci/Vortice.Mathematics/fa05ec6dcba48f3f7331791da6dc7f3d866b2ad6/LICENSE
+See third-party-licenses/Vortice.Mathematics-2.1.0
+
+WindowsDisplayAPI/1.3.0.13
+Copyright: Copyright © Soroush Falahati 2020 (falahati.net)
+License: https://github.com/falahati/WindowsDisplayAPI/blob/master/LICENSE
+Project: https://github.com/falahati/WindowsDisplayAPI
+License source: https://raw.githubusercontent.com/falahati/WindowsDisplayAPI/bb7a44cbbfcf69b6e759c823d0983fbee6bc06c2/LICENSE
+See third-party-licenses/WindowsDisplayAPI-1.3.0.13
+
+WindowsDisplayAPI is used as an unmodified, dynamically linked DLL under LGPL-3.0.
+Its source archive is available alongside the installer at:
+https://github.com/peteraellig/Tele-Prompter/releases/download/v1.0.2.2/WindowsDisplayAPI-1.3.0.13-source.zip
+Upstream source: https://github.com/falahati/WindowsDisplayAPI/tree/bb7a44cbbfcf69b6e759c823d0983fbee6bc06c2
+The library may be modified and reverse engineered to debug those modifications.
+To use an interface-compatible modified build, close Tele-Prompter and replace
+WindowsDisplayAPI.dll in the installation directory. No signing key is required.
+The application source and build instructions are provided in this repository.
+
+Microsoft .NET runtime: MIT and third-party notices, copied from the installed runtime packs during packaging.
+Microsoft Edge WebView2 Runtime bootstrapper: Microsoft software license terms. The Microsoft-signed bootstrapper installs the runtime separately.
+https://developer.microsoft.com/microsoft-edge/webview2/
