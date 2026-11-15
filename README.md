@@ -1,4 +1,5 @@
 # Tele-Prompter
+Perhaps the best and easiest-to-use free teleprompter software available
 
 I spent a long time looking for a teleprompter that is easy to use, offers the features that have proven important to me in practice, and is also free and straightforward to install. After many years of hands-on experience, I had a fairly clear idea of what matters to me in a teleprompter. Since I couldn’t find a suitable solution, a solution of my own gradually took shape.
 
