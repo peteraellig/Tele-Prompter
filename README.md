@@ -4,6 +4,8 @@ I spent a long time looking for a teleprompter that is easy to use, offers the f
 
 The user interface is available in German or English. Word documents are supported directly, and texts can also be edited directly in the controller. Stream Deck and ShuttleXpress are supported without any additional drivers.
 
+![Tele-Prompter controller with document editor, settings and live preview](docs/teleprompter.png)
+
 ## Download and installation
 
 1. Open the [latest release](https://github.com/peteraellig/Tele-Prompter/releases/latest).
