@@ -6,16 +6,6 @@ The user interface is available in German or English. Word documents are support
 
 ![Tele-Prompter controller with document editor, settings and live preview](docs/teleprompter.png)
 
-## Download and installation
-
-1. Open the [latest release](https://github.com/peteraellig/Tele-Prompter/releases/latest).
-2. Download **Tele-Prompter-Setup-1.0.2.2-win-x64.exe**.
-3. Run the installer and start **Tele-Prompter** from the Start menu.
-
-Requires Windows 10/11, 64-bit (x64). The .NET runtime is included. Microsoft Edge WebView2 Runtime is required; the installer includes Microsoft's bootstrapper and installs it when missing (internet access required for that download).
-
-Installation is per user and does not require administrator rights. The installer is not digitally signed; Windows may display a publisher or SmartScreen warning. Uninstall through Windows Settings → Apps. User-created documents and preferences are retained when uninstalling.
-
 ## Features
 
 - Separate controller and presenter windows, with second-screen support.
@@ -26,6 +16,16 @@ Installation is per user and does not require administrator rights. The installe
 - Cue markers, document library and controller preview.
 - Direct Stream Deck and ShuttleXpress integration.
 - HTTP controls for integrations such as Bitfocus Companion.
+
+## Download and installation
+
+1. Open the [latest release](https://github.com/peteraellig/Tele-Prompter/releases/latest).
+2. Download **Tele-Prompter-Setup-1.0.2.2-win-x64.exe**.
+3. Run the installer and start **Tele-Prompter** from the Start menu.
+
+Requires Windows 10/11, 64-bit (x64). The .NET runtime is included. Microsoft Edge WebView2 Runtime is required; the installer includes Microsoft's bootstrapper and installs it when missing (internet access required for that download).
+
+Installation is per user and does not require administrator rights. The installer is not digitally signed; Windows may display a publisher or SmartScreen warning. Uninstall through Windows Settings → Apps. User-created documents and preferences are retained when uninstalling.
 
 ## Getting started
 
