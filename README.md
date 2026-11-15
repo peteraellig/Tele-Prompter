@@ -11,7 +11,7 @@ The user interface is available in German or English. Word documents are support
 - Separate controller and presenter windows, with second-screen support.
 - German and English interface.
 - Import Word `.docx` and plain text files; edit text in the controller and export to Word.
-- Adjustable scrolling speed, font size, text width, alignment and colour.
+- Adjustable scrolling speed, font size, text width, alignment and colour. (Mouse, Keyboard, Streamdeck, ShuttleXpress)
 - Mirroring and rotation for teleprompter displays.
 - Cue markers, document library and controller preview.
 - Direct Stream Deck and ShuttleXpress integration.
