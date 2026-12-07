@@ -7,6 +7,10 @@ The user interface is available in German or English. Word documents are support
 
 ![Tele-Prompter controller with document editor, settings and live preview](docs/teleprompter.png)
 
+## Prompter3 3.0.0.15
+
+Prompter3 renders scrolling text using Direct2D and DirectWrite in sync with the presenter display. It adds OMT and NDI network output and a remaining speaking-time display.
+
 ## Features
 
 - Separate controller and presenter windows, with second-screen support.
@@ -21,16 +25,16 @@ The user interface is available in German or English. Word documents are support
 ## Download and installation
 
 1. Open the [latest release](https://github.com/peteraellig/Tele-Prompter/releases/latest).
-2. Download **Tele-Prompter-Setup-1.0.2.2-win-x64.exe**.
-3. Run the installer and start **Tele-Prompter** from the Start menu.
+2. Download **Prompter3-Setup-3.0.0.15.exe**.
+3. Run the installer and start **Prompter3** from the Start menu.
 
-Requires Windows 10/11, 64-bit (x64). The .NET runtime is included. Microsoft Edge WebView2 Runtime is required; the installer includes Microsoft's bootstrapper and installs it when missing (internet access required for that download).
+Requires Windows 10/11, 64-bit (x64). The .NET runtime is included. Microsoft Edge WebView2 Runtime is required. If it is missing, install the Evergreen Runtime from Microsoft.
 
-Installation is per user and does not require administrator rights. The installer is not digitally signed; Windows may display a publisher or SmartScreen warning. Uninstall through Windows Settings → Apps. User-created documents and preferences are retained when uninstalling.
+Installation requires administrator rights. The installer is not digitally signed; Windows may display a publisher or SmartScreen warning. Uninstall through Windows Settings → Apps. User-created documents and preferences are retained when uninstalling.
 
 ## Getting started
 
-The [German and English user guide (PDF)](docs/Teleprompter_user_guide.pdf) includes illustrated controls and the HTTP API reference. It is also included in the installer.
+The [German and English user guide (PDF)](docs/Teleprompter_user_guide.pdf) includes illustrated controls and the HTTP API reference.
 
 Connect your presenter display, then launch the application. Select German or English in the controller. Load a Word or text document, or enter text directly, and apply it to the display. Adjust the text size, scrolling speed and mirror settings as needed, then start playback.
 
@@ -38,23 +42,23 @@ The application communicates directly with supported USB controllers. Close othe
 
 ## Local data and network controls
 
-Documents are stored in the `documents` folder inside the per-user installation directory (`%LOCALAPPDATA%\Programs\Tele-Prompter`). WebView2 preferences and any local crash log are also stored beside the application. Release packages do not contain saved documents, browser profiles or development-machine settings.
+Prompter3 stores documents, preferences and logs under `%ProgramData%\Prompter3`.
 
-The HTTP API is enabled by default on TCP port **8090** and listens on local network interfaces. It has no authentication. Use it only on a trusted network; disable it with the API switch in the controller when not needed. The installer does not create a firewall exception. The port is configurable in the controller.
+The HTTP API is enabled by default on TCP port **8090** and listens on local network interfaces. It has no authentication. Use it only on a trusted network; disable it with the API switch in the controller when not needed. The installer creates an inbound Windows Firewall rule for Prompter3 on all profiles. The port is configurable in the controller.
 
 ## Build from source
 
 Install the .NET 10 SDK and Inno Setup 7 on Windows, then run:
 
 ```powershell
-.\installer\build.ps1
+.\setup\build.cmd
 ```
 
-The script builds a self-contained Windows x64 release, downloads the signed Microsoft WebView2 bootstrapper, includes dependency license notices and creates the installer in `artifacts\installer`. It does not run tests or benchmarks. When changing package versions, update the bundled third-party notices and license files as well.
+The script publishes Prompter3 for Windows x64 and creates the installer in `publish`.
 
 ## License
 
-This project's source code is licensed under the [BSD Zero Clause License (0BSD)](LICENSE). Third-party components retain their own licenses; the installer includes their notices in `THIRD-PARTY-NOTICES.txt` and `third-party-licenses`.
+This project's source code is licensed under the [BSD Zero Clause License (0BSD)](LICENSE). Third-party components retain their own licenses.
 
 ## Network security / Netzwerksicherheit
 

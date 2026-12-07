@@ -1,0 +1,108 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Per-Monitor V2: without this, Screen.Bounds/WorkingArea can report
+         DPI-virtualized (wrong) sizes on a multi-monitor setup where the
+         screens use different scaling — exactly this laptop's situation
+         (high-res internal panel + external monitor). -->
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>teleprompter_2.ico</ApplicationIcon>
+    <!-- Without this, a self-contained publish drags along satellite
+         resource folders (cs/de/es/fr/it/ja/ko/pl/pt-BR/ru/tr/zh-Hans/
+         zh-Hant/...) for every culture .NET/WinForms ships translations
+         for — just localized strings for built-in system dialogs our own
+         DE/EN UI never uses. Harmless either way, just dead weight in the
+         install folder; this trims it down to the two we actually need. -->
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <!-- Shows up in the exe's Windows Explorer "Details" tab, and is read
+         back at runtime (AppInfo.cs) for the window title bars. -->
+    <AssemblyName>Prompter3</AssemblyName>
+    <RootNamespace>Teleprompter</RootNamespace>
+    <AssemblyTitle>Prompter3</AssemblyTitle>
+    <Product>Prompter3</Product>
+    <Company>Peter Aellig</Company>
+    <Copyright></Copyright>
+    <Version>3.0.0.15</Version>
+    <AssemblyVersion>3.0.0.15</AssemblyVersion>
+    <FileVersion>3.0.0.15</FileVersion>
+    <!-- NDI send side (Native/OmtNdi.cs) uses function pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Release = what the installer ships (setup\build.cmd): self-contained
+         win-x64, so the target PC needs no .NET. Release only, so Debug
+         builds keep their plain bin\Debug\net10.0-windows\ folder. -->
+    <SelfContained Condition="'$(Configuration)'=='Release'">true</SelfContained>
+    <RuntimeIdentifier Condition="'$(Configuration)'=='Release'">win-x64</RuntimeIdentifier>
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
+    <!-- Same combo already proven in "PiPo WEF HTML video Clean". -->
+    <PackageReference Include="OpenMacroBoard.SDK" Version="6.1.0" />
+    <PackageReference Include="StreamDeckSharp" Version="6.1.0" />
+    <!-- Raw HID access for the Contour ShuttleXpress (see
+         ShuttleXpressService.cs) — no official Contour SDK exists, so this
+         talks to the device's plain HID input reports directly, the same
+         "skip the vendor's own control-panel software" approach already
+         used for the Stream Deck above. -->
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+    <!-- Precise (fractional) refresh-rate enumeration for DisplayModeInfo —
+         the classic EnumDisplaySettingsEx/DEVMODE API only reports whole-
+         number Hz, which can't distinguish the exact monitor timings
+         (59.94 vs 59.96 vs 60.02 Hz, etc.) that turned out to matter for
+         the second-monitor scroll stutter. -->
+    <PackageReference Include="Vortice.DXGI" Version="3.8.3" />
+    <!-- Native prompter output (Prompter3): D3D11 device + flip-model
+         swapchain on the adapter that drives the prompter monitor, Direct2D
+         and DirectWrite (part of Vortice.Direct2D1) for the text. -->
+    <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageReference Include="Vortice.Direct2D1" Version="3.8.3" />
+    <!-- Precise refresh-rate *application* (Windows CCD/SetDisplayConfig
+         API) — the counterpart to Vortice.DXGI above: ChangeDisplaySettingsEx
+         can only request a whole-number Hz too, so actually switching to
+         one specific fractional rate needs this instead. A mature,
+         widely-used wrapper (used by tools like Display Changer II) rather
+         than hand-rolled SetDisplayConfig struct marshaling. -->
+    <PackageReference Include="WindowsDisplayAPI" Version="1.3.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- OMT output (Native/NetOutput.cs): Open Media Transport, MIT licence,
+         same DLLs as CuePlayer. NDI is NOT shipped: it uses the NDI runtime
+         installed with NDI Tools, if present. -->
+    <None Include="third_party\omt\libomt.dll" Link="libomt.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="third_party\omt\libvmx.dll" Link="libvmx.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="licence\OMT-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local HTML/CSS/JS hosted by WebView2 — embedded straight into the
+         assembly (see EmbeddedWebResourceHandler.cs) rather than copied
+         loose next to the exe. A ClickOnce install didn't reliably carry a plain
+         CopyToOutputDirectory item group's files into the installed app's
+         folder (present in the raw publish output, missing once actually
+         installed) — an embedded resource is physically part of the .dll,
+         so there's no separate file-deployment step left to go wrong.
+         LogicalName keeps the original relative path (forward slashes)
+         instead of MSBuild's default dotted-namespace resource naming, so
+         extraction can just strip the "wwwroot/" prefix. -->
+    <EmbeddedResource Include="wwwroot\**\*">
+      <LogicalName>wwwroot/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="teleprompter_2.ico" />
+  </ItemGroup>
+
+
+</Project>
