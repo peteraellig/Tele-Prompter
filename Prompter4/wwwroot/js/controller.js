@@ -99,6 +99,7 @@
       connected: "verbunden",
       disconnected: "getrennt",
       menuFile: "Datei",
+      updateNote: (v) => `Update ${v} verfügbar`,
       docsHeader: "Dokumente",
       windows: { look: "Schrift und Text", screen: "Prompter-Bildschirm", net: "Netzwerk-Ausgang", remote: "Fernsteuerung", help: "Hilfe" },
       bigPreview: "Grosse Vorschau",
@@ -193,6 +194,7 @@
       connected: "connected",
       disconnected: "disconnected",
       menuFile: "File",
+      updateNote: (v) => `Update ${v} available`,
       docsHeader: "Documents",
       windows: { look: "Font and text", screen: "Prompter screen", net: "Network output", remote: "Remote control", help: "Help" },
       bigPreview: "Large preview",
@@ -452,6 +454,8 @@
     bigPreviewBtn.title = d.bigPreviewTitle;
     byId("splitter").title = d.splitterTitle;
     bridgeRequest("windowTitles", d.windows);
+    bridgeRequest("language", { lang }).catch(() => {}); // the Mac version has no such request
+    renderVersion();
     Object.values(floats).forEach((w) => { w.document.documentElement.lang = lang; });
     renderShuttle();
   }
@@ -754,11 +758,29 @@
   // assembly metadata (AppInfo.cs) — the same source the window title bar
   // uses, so this label can never drift out of sync with a real release
   // the way a hand-typed string in this HTML file used to.
+  var appInfo = null, updateVersion = ""; // var: applyLanguage() calls renderVersion()
+  function renderVersion() {
+    if (!appInfo) return;
+    el.versionTag.textContent = `version ${appInfo.version} | ${updateVersion ? "" : appInfo.company}`;
+    if (!updateVersion) return;
+    // A newer version takes the place of the company name; the click opens
+    // the update window again (also when asking at the start is switched off).
+    const note = document.createElement("button");
+    note.id = "updateNote";
+    note.tabIndex = -1;
+    note.textContent = I18N[lang].updateNote(updateVersion);
+    note.addEventListener("mousedown", (e) => e.preventDefault()); // keeps the focus where it is
+    note.addEventListener("click", () => bridgeRequest("showUpdate"));
+    el.versionTag.appendChild(note);
+  }
+  socket.on("update_available", (d) => { updateVersion = (d && d.version) || ""; renderVersion(); });
+
   async function refreshAppInfo() {
     try {
       const info = await bridgeRequest("getAppInfo");
       if (!info) return;
-      el.versionTag.textContent = `version ${info.version} | ${info.company}`;
+      appInfo = info;
+      renderVersion();
     } catch (err) {
       // Non-critical — the tag just stays blank.
     }

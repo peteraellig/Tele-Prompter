@@ -27,6 +27,7 @@ public partial class AppHub
     private readonly HttpApiService _api;
     private bool _apiEnabledIntent;
     private WebView2? _controllerView;
+    private readonly Updater _updater;
 
     public Forms.NativeOutputForm? DisplayForm { get; private set; }
     public Forms.ControllerForm? ControllerForm { get; set; }
@@ -54,6 +55,8 @@ public partial class AppHub
         _lastActivePath = Path.Combine(baseDir, "documents", "last-active.json");
         _apiEnabledPath = Path.Combine(baseDir, "documents", "api-enabled.json");
         RestoreLastActiveDoc();
+
+        _updater = new Updater(version => PostEvent(_controllerView, "update_available", new { version }), () => ControllerForm?.Close());
 
         _deck.KeyPressed += OnStreamDeckKeyPressed;
         _deck.ConnectionChanged += connected => { if (connected) RefreshStreamDeckKeys(); };
@@ -172,6 +175,7 @@ public partial class AppHub
         _controllerView = view;
         PostEvent(view, "state_update", _state.Snapshot());
         PostEvent(view, "shuttle_status", new { connected = _shuttle.IsConnected });
+        PostEvent(view, "update_available", new { version = _updater.Version });
     }
 
     /// <summary>Tells the controller its live-preview iframe's cached size
@@ -525,6 +529,15 @@ public partial class AppHub
 
             case "getAppInfo":
                 return new { version = AppInfo.Version, company = AppInfo.Company };
+
+            // The page says which language it shows; the update window follows.
+            case "language":
+                _updater.SetLanguage(payload.GetProperty("lang").GetString() == "en" ? "en" : "de");
+                return new { ok = true };
+
+            case "showUpdate":
+                _updater.Show();
+                return new { ok = true };
 
             default:
                 throw new InvalidOperationException("Unbekannte Aktion: " + action);

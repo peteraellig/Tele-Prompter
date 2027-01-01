@@ -39,6 +39,7 @@ body.controller {
 }
 .topbar .about { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.35; }
 .topbar #versionTag { color: var(--dim); font-size: 13px; }
+#updateNote { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .topbar #clock { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
 .topbar .wordmark { height: 34px; width: auto; display: block; }
 .topbar .status { justify-content: flex-end; min-width: 0; }

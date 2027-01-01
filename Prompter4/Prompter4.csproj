@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -27,9 +27,9 @@
     <Product>Prompter4</Product>
     <Company>Peter Aellig</Company>
     <Copyright></Copyright>
-    <Version>4.0.0.4</Version>
-    <AssemblyVersion>4.0.0.4</AssemblyVersion>
-    <FileVersion>4.0.0.4</FileVersion>
+    <Version>4.0.0.5</Version>
+    <AssemblyVersion>4.0.0.5</AssemblyVersion>
+    <FileVersion>4.0.0.5</FileVersion>
     <!-- NDI send side (Native/OmtNdi.cs) uses function pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -79,9 +79,14 @@
     <!-- OMT output (Native/NetOutput.cs): Open Media Transport, MIT licence,
          same DLLs as CuePlayer. NDI is NOT shipped: it uses the NDI runtime
          installed with NDI Tools, if present. -->
-    <None Include="third_party\omt\libomt.dll" Link="libomt.dll" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="third_party\omt\libvmx.dll" Link="libvmx.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\sdi_converter\third_party\omt\Libraries\Winx64\libomt.dll" Link="libomt.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\sdi_converter\third_party\omt\Libraries\Winx64\libvmx.dll" Link="libvmx.dll" CopyToOutputDirectory="PreserveNewest" />
     <None Include="licence\OMT-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Notes about newer versions (Services/Updater.cs), project fastvideo_updater, built there with Build.ps1. -->
+    <None Include="..\..\fastvideo_updater\bin\fastvideo-update.exe" Link="fastvideo-update.exe" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
