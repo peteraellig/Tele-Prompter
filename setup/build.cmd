@@ -1,11 +1,11 @@
 @echo off
-rem Builds the Prompter3 installer (Inno Setup 7).
+rem Builds the Prompter4 installer (Inno Setup 7).
 rem
 rem   1. publishes the program self-contained (Release, win-x64): the target PC needs no .NET
-rem   2. compiles setup\Prompter3.iss
+rem   2. compiles setup\Prompter4.iss
 rem
-rem The finished installer lands in publish\ (Prompter3-Setup-<version>.exe).
-rem The version is set in Prompter3\Prompter3.csproj (Version, AssemblyVersion, FileVersion);
+rem The finished installer lands in publish\ (Prompter4-Setup-<version>.exe).
+rem The version is set in Prompter4\Prompter4.csproj (Version, AssemblyVersion, FileVersion);
 rem raise its last digit before every new setup. Keep this file ASCII with CRLF line endings.
 
 setlocal
@@ -13,7 +13,7 @@ cd /d "%~dp0.."
 
 echo === 1/2  publishing ===
 if exist "setup\app" rmdir /s /q "setup\app"
-dotnet publish Prompter3\Prompter3.csproj -c Release -r win-x64 --self-contained true -o "setup\app"
+dotnet publish Prompter4\Prompter4.csproj -c Release -r win-x64 --self-contained true -o "setup\app"
 if errorlevel 1 goto :failed
 
 rem The pdb files are of no use on a broadcast PC.
@@ -29,7 +29,7 @@ if not exist "%ISCC%" (
 )
 
 if not exist "publish" mkdir "publish"
-"%ISCC%" "setup\Prompter3.iss"
+"%ISCC%" "setup\Prompter4.iss"
 if errorlevel 1 goto :failed
 
 echo.

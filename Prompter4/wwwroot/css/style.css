@@ -1,0 +1,561 @@
+:root {
+  --bg: #121a29;
+  --panel: #2d3b52;
+  --panel-2: #3a4a64;
+  --border: #6a7d9c;
+  --text: #e9ecf1;
+  --dim: #b8c1d0;
+  --accent: #4f8cff;
+  --accent-2: #3ddc97;
+  --danger: #ff5d6c;
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body.controller {
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Topbar ---------- */
+
+/* Three parts like the other fast video programs: version/name + clock |
+   text logo exactly in the middle | status. Fixed height, so the bar never
+   jumps when the clock or the Hz readout changes. */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: 58px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.topbar .about { min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.35; }
+.topbar #versionTag { color: var(--dim); font-size: 13px; }
+.topbar #clock { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.topbar .wordmark { height: 34px; width: auto; display: block; }
+.topbar .status { justify-content: flex-end; min-width: 0; }
+
+.status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); }
+
+.lang-toggle {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1;
+  width: 30px;
+  padding: 5px 0;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+/* lang-toggle's fixed 30px width only fits a 2-letter language code —
+   the resolution button shares its look but needs to fit real words. */
+.lang-toggle--auto { width: auto; padding: 5px 10px; white-space: nowrap; }
+
+/* Measured frame rate of the output window ("59.94 Hz", "59.94 Hz · 3 ✕").
+   Fixed width + tabular digits so the top bar never shifts when the
+   numbers change. Lost frames are shown as text, not only by colour. */
+.output-rate {
+  display: inline-block;
+  min-width: 130px;
+  text-align: right;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  opacity: .7;
+  white-space: nowrap;
+}
+.output-rate.is-warning { opacity: 1; font-weight: 700; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot--off { background: var(--danger); }
+.dot--on { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+
+
+/* ---------- Layout ---------- */
+
+.menubar {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  padding: 0 10px;
+  background: #18212f;
+  border-bottom: 1px solid var(--border);
+}
+.menubar button {
+  flex: none;
+  padding: 0 13px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menubar button:hover { background: #30405a; }
+/* Window open / large preview on: a bar below the word, not only a tint. */
+.menubar button[aria-pressed="true"],
+.menubar button[aria-expanded="true"] { background: #30405a; box-shadow: inset 0 -3px 0 #cfe0ff; }
+.menubar button:disabled { opacity: .35; cursor: not-allowed; background: transparent; }
+.menu-state {
+  margin-left: auto;
+  align-self: center;
+  min-width: 0;
+  padding: 0 6px 0 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.controller :focus-visible, .float :focus-visible { outline: 2px solid #9cc0ff; outline-offset: 1px; }
+
+/* Text | line to drag | preview and transport. --split is set by
+   controller.js (setSplit). minmax(0, …): widths never follow the content. */
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, var(--split, 38%)) 16px minmax(0, 1fr);
+  padding: 12px;
+  min-height: 0;
+}
+.big-preview .layout { grid-template-columns: minmax(0, 1fr); }
+.big-preview .text-side, .big-preview .splitter { display: none; }
+.text-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.panel--text { flex: 1; }
+/* Five rows of 34px with 4px between them; four on a low screen. */
+.panel--docs { flex: none; padding: 10px 16px 12px; }
+/* Sample text: over the time column (Peter 2026-12-31). */
+.docs-head { display: flex; align-items: center; justify-content: space-between; margin: 0 88px 8px 0; }
+.docs-head h2.docs-title { margin: 0; }
+.docs-head .btn, .panel-head .btn { flex: none; padding: 4px 14px; font-size: 13px; border-radius: 7px; }
+.panel--docs .doc-list { flex: none; height: 186px; }
+@media (max-height: 760px) { .panel--docs .doc-list { height: 148px; } }
+.splitter { display: grid; place-items: center; cursor: col-resize; touch-action: none; }
+.splitter::before { content: ""; width: 4px; height: 56px; border-radius: 2px; background: var(--border); }
+.splitter:hover::before { background: #cfe0ff; }
+.stage-side {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0;
+  /* A container like the text on the left; narrow edge, the width belongs to the preview. */
+  padding: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+}
+
+.text-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }
+.text-foot .hint { margin: 0; }
+
+.transport { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; align-items: center; }
+.transport .field { margin: 0; }
+.transport .field .val { font-size: 18px; line-height: 1; }
+.transport-buttons { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 12px; }
+.transport-buttons .btn { height: 56px; white-space: nowrap; }
+/* Width for the longer of both labels, so nothing moves when it changes. */
+.transport-buttons .btn--blank { min-width: 250px; }
+.btn--blank[aria-pressed="true"], .btn--blank[aria-pressed="true"]:hover { background: #ffd400; border-color: #ffd400; color: #161616; }
+.big-preview .transport { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.6fr); }
+.big-preview .transport-buttons { grid-column: auto; }
+
+@media (max-width: 1250px) {
+  .menubar button { padding: 0 9px; font-size: 13px; }
+  .transport-buttons { gap: 8px; }
+  .transport-buttons .btn { padding: 0 10px; font-size: 14px; }
+  .transport-buttons .btn--blank { min-width: 220px; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+.panel-head h2 { margin: 0; }
+.panel-head-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.panel-head-actions { display: flex; gap: 8px; flex-shrink: 0; }
+/* Which document Apply would save to — editable so the operator can name
+   (or rename) it right there instead of everything defaulting to
+   "Unbenannt". Styled to sit inline with the h2 until focused/hovered, so
+   it doesn't look like a form field competing with the heading. */
+.active-doc-dash { color: var(--dim); font-size: 12px; }
+.doc-name-input {
+  font: inherit;
+  font-size: 12px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  min-width: 40px;
+  max-width: 220px;
+}
+.doc-name-input:hover,
+.doc-name-input:focus {
+  border-color: var(--border);
+  color: var(--text);
+  outline: none;
+}
+
+/* Combined-class selector so this reliably wins over .hint's own
+   margin-top regardless of which rule comes first in the file — two
+   single-class selectors have equal specificity, so source order alone
+   decided the winner before, and .hint (defined further down) was quietly
+   winning, leaving elements with both classes 18px apart instead of the
+   intended tighter 4px. */
+.hint.hint--tight { margin-top: 4px; margin-bottom: 0; }
+code {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+}
+
+.cue-markers {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  height: 40px;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.cue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cue-chip:hover { border-color: var(--accent); }
+.cue-chip .num {
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 9px;
+  min-width: 18px; /* 1.1 needs more than one digit */
+  padding: 0 5px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.panel--text textarea {
+  flex: 1;
+  min-height: 80px;
+  resize: none;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .08s ease, background .15s ease;
+}
+.btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.btn svg[hidden] { display: none; }
+.btn:hover { background: #4a5d7b; }
+.btn:active { transform: scale(0.97); }
+
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #071326; padding: 13px 20px; }
+.btn--primary:hover { background: #3f77e0; }
+
+.btn--play { background: var(--accent-2); color: #08130d; border-color: var(--accent-2); font-size: 19px; }
+.btn--play:hover { background: #34c586; }
+.btn--play[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* ---------- Fields ---------- */
+
+/* Trimmed from 18px/8px — the Settings panel picked up two more rows
+   (ShuttleXpress help image, blank-screen button/checkbox) without more
+   room to put them in, and the live preview (flex:1 below all of this)
+   was the one absorbing the squeeze, letterboxing badly. Tightening
+   *these* instead keeps the preview close to its real size. */
+.field { margin-top: 12px; }
+
+.field label { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-bottom: 4px; }
+.field .val { color: var(--text); font-weight: 600; }
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
+}
+
+.switch { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+.switch--tight { margin-top: 10px; font-size: 13px; }
+
+/* A row of choices, exactly one active: light on dark = active. */
+.segments { display: flex; }
+.segments button {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin-left: -1px;
+  padding: 7px 4px;
+  border: 1px solid #6b97cf;
+  background: #152c50;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.segments button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; }
+.segments button:last-child { border-radius: 0 6px 6px 0; }
+.segments button.active { background: #e9f1ff; color: #10233f; font-weight: 700; }
+.segments i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #10233f; }
+
+.hint { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.6; }
+.hint a { color: var(--accent); }
+kbd {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+/* Fills whatever empty space is left at the bottom of the controls panel
+   with a live, read-only preview of the actual display output. */
+.preview-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 140px;
+  margin-top: 10px;
+}
+/* Overlaid on top of the preview box's own top edge (position:absolute, so
+   it never participates in .preview-wrap's flex sizing) rather than pushed
+   above it in normal flow — a version that pushed content down made the
+   preview visibly shrink/grow every time blanking was toggled, since
+   .preview-box competes for the same limited vertical space. */
+.blank-warning {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    font-weight: 900;
+    font-size: 28px;
+    text-align: center;
+    color: #000000; 
+    -webkit-text-stroke: 1px #ffffff; 
+    background: repeating-linear-gradient(45deg, #ffd400, #ffd400 12px, #1a1a1a 12px, #1a1a1a 24px);
+    animation: blank-warning-blink 1s steps(1) infinite;
+    z-index: 2;
+}
+@keyframes blank-warning-blink {
+  50% { opacity: 0.45; }
+}
+
+.ratio-select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.api-error { color: var(--danger); }
+/* Sized by fitPreview() to the prompter's aspect ratio inside the space
+   .preview-wrap has, so there are no black bars around the picture. */
+.preview-box {
+  position: relative;
+  flex: none;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+/* Placeholder with the prompter's aspect ratio (controller.js sizes it);
+   the picture itself is a native window laid over the preview box. */
+.preview-inner { position: relative; overflow: hidden; }
+
+/* Reading progress under the preview: as wide as the picture (controller.js
+   sets the width), fixed height. Read part bright, rest dark, a light edge
+   between - brightness only, no colour meaning (Peter is partly colour-blind). */
+.read-progress {
+  flex: none;
+  align-self: center;
+  height: 40px;
+  margin-top: 6px;
+}
+.read-progress-track {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #0b0f17;
+  overflow: hidden;
+}
+.read-progress-fill {
+  height: 100%;
+  width: 0;
+  background: #d9dee8;
+  border-right: 2px solid #ffffff;
+}
+.read-progress-text {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.read-progress-left { font-size: 18px; font-weight: 700; color: var(--text); }
+.read-progress-side { overflow: hidden; text-overflow: ellipsis; }
+.read-progress-side--right { text-align: right; }
+
+/* ---------- Document list ---------- */
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.doc-empty { color: var(--dim); font-size: 13px; padding: 8px 2px; }
+
+/* One line per document: name | time | lock | cross. */
+.doc-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 4px 0 12px;
+  background: var(--panel-2);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.doc-item:hover { border-color: #cfe0ff; }
+/* The loaded one: light with dark letters, visible without seeing colours. */
+.doc-item.active { background: #e9f1ff; color: #10233f; }
+
+.doc-item-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; margin-right: 8px; }
+.doc-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-time { flex: none; font-size: 12px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.doc-delete, .doc-lock {
+  flex: none;
+  width: 32px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+}
+.doc-delete:hover:not(:disabled), .doc-lock:hover { background: rgba(156, 192, 255, .28); }
+.doc-delete:disabled { opacity: .3; cursor: not-allowed; }
+.doc-delete svg, .doc-lock svg { width: 19px; height: 19px; }
+.doc-item.active .doc-time, .doc-item.active .doc-delete, .doc-item.active .doc-lock { color: #35506f; }
+
+/* ---------- Floating windows (window.html) ---------- */
+
+/* Lighter blue, so they stand out from the dark page (Peter 2026-12-06).
+   The frame around it is a Windows window, ControllerForm.Floating.cs. */
+body.float { background: #24426e; color: var(--text); overflow: hidden; }
+.fw { height: 100%; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; font-size: 14px; }
+.fw-row { flex: none; display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 36px; }
+.fw .switch { flex: none; min-height: 30px; }
+.fw .switch input { accent-color: #9cc0ff; }
+.fw select, .fw input[type="text"] {
+  width: 100%;
+  padding: 7px 9px;
+  background: #152c50;
+  border: 1px solid #6b97cf;
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.fw select:disabled, .fw input:disabled { opacity: .5; }
+.fw .port-input { width: 90px; }
+.fw-note { flex: none; margin: 0; min-height: 1.5em; font-size: 13px; line-height: 1.5; color: #d3e1f5; user-select: text; }
+.fw .net-status { min-height: 3em; }
+.fw .api-error { color: #ffe08a; font-weight: 600; }
+.fw-buttons { display: flex; gap: 10px; margin-top: auto; }
+.fw-buttons .btn { flex: 1; padding: 9px 12px; font-size: 14px; background: #152c50; border-color: #6b97cf; }
+.fw-buttons .btn:hover { background: #31578f; }
+.shuttle-img { display: block; width: 100%; min-height: 0; object-fit: contain; border-radius: 8px; }
+.shuttle-img.is-off { opacity: .7; }
+
+.fw--help { padding: 0; }
+.fw--help .hbody { padding: 4px 18px 18px; user-select: text; line-height: 1.5; font-size: 13px; }
+.fw--help .hbody[hidden] { display: none; }
+.fw--help h4 { margin: 16px 0 6px; font-size: 14px; color: #ffffff; border-bottom: 1px solid rgba(127, 176, 236, .55); padding-bottom: 3px; }
+.fw--help p, .fw--help li, .fw--help td { color: #d3e1f5; }
+.fw--help ul { margin: 4px 0; padding-left: 20px; }
+.fw--help b { color: var(--text); }
+.fw--help code, .fw--help pre { font: 12px Consolas, monospace; color: #ffffff; background: #10233f; border-radius: 4px; }
+.fw--help code { padding: 0 4px; }
+.fw--help pre { padding: 8px 10px; margin: 6px 0; white-space: pre-wrap; word-break: break-all; border: 1px solid rgba(127, 176, 236, .45); }
+.fw--help table { border-collapse: collapse; width: 100%; margin: 4px 0; }
+.fw--help td { padding: 3px 8px 3px 0; vertical-align: top; border-bottom: 1px solid rgba(127, 176, 236, .3); }
+.fw--help td:first-child { white-space: nowrap; }

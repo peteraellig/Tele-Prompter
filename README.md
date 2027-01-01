@@ -5,11 +5,11 @@ I spent a long time looking for a teleprompter that is easy to use, offers the f
 
 The user interface is available in German or English. Word documents are supported directly, and texts can also be edited directly in the controller. Stream Deck and ShuttleXpress are supported without any additional drivers.
 
-![Tele-Prompter controller with document editor, settings and live preview](docs/teleprompter.png)
+![Tele-Prompter controller with document editor, settings and live preview](docs/main-screen.jpg)
 
-## Prompter3 3.0.0.15
+## Prompter4 4.0.0.4
 
-Prompter3 renders scrolling text using Direct2D and DirectWrite in sync with the presenter display. It adds OMT and NDI network output and a remaining speaking-time display.
+Prompter4 renders scrolling text using Direct2D and DirectWrite in sync with the presenter display. It adds OMT and NDI network output and a remaining speaking-time display.
 
 ## Features
 
@@ -25,8 +25,8 @@ Prompter3 renders scrolling text using Direct2D and DirectWrite in sync with the
 ## Download and installation
 
 1. Open the [latest release](https://github.com/peteraellig/Tele-Prompter/releases/latest).
-2. Download **Prompter3-Setup-3.0.0.15.exe**.
-3. Run the installer and start **Prompter3** from the Start menu.
+2. Download **Prompter4-Setup-4.0.0.4.exe**.
+3. Run the installer and start **Prompter4** from the Start menu.
 
 Requires Windows 10/11, 64-bit (x64). The .NET runtime is included. Microsoft Edge WebView2 Runtime is required. If it is missing, install the Evergreen Runtime from Microsoft.
 
@@ -42,9 +42,9 @@ The application communicates directly with supported USB controllers. Close othe
 
 ## Local data and network controls
 
-Prompter3 stores documents, preferences and logs under `%ProgramData%\Prompter3`.
+Prompter4 stores documents, preferences and logs under `%ProgramData%\Prompter4`.
 
-The HTTP API is enabled by default on TCP port **8090** and listens on local network interfaces. It has no authentication. Use it only on a trusted network; disable it with the API switch in the controller when not needed. The installer creates an inbound Windows Firewall rule for Prompter3 on all profiles. The port is configurable in the controller.
+The HTTP API is enabled by default on TCP port **8090** and listens on local network interfaces. It has no authentication. Use it only on a trusted network; disable it with the API switch in the controller when not needed. The installer creates an inbound Windows Firewall rule for Prompter4 on all profiles. The port is configurable in the controller.
 
 ## Build from source
 
@@ -54,7 +54,7 @@ Install the .NET 10 SDK and Inno Setup 7 on Windows, then run:
 .\setup\build.cmd
 ```
 
-The script publishes Prompter3 for Windows x64 and creates the installer in `publish`.
+The script publishes Prompter4 for Windows x64 and creates the installer in `publish`.
 
 ## License
 
